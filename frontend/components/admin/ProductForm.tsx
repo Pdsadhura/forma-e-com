@@ -80,7 +80,7 @@ export function ProductForm({ id }: { id?: string }) {
   function set<K extends keyof typeof blank>(key: K, value: (typeof blank)[K]) {
     setForm((current) => ({ ...current, [key]: value }));
     if (key === "name" || key === "description" || key === "price" || key === "stockQuantity") {
-      const field = key;
+      const field = key as "name" | "description" | "price" | "stockQuantity";
       setFieldErrors((current) => (current[field] ? { ...current, [field]: undefined } : current));
     }
   }
