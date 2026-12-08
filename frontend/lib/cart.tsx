@@ -21,6 +21,8 @@ type CartContextValue = {
   count: number;
   ready: boolean;
   addItem: (item: CartItem, mode?: "add" | "buy") => void;
+  pulse: number;
+  noticeAdd: () => void;
   updateQuantity: (productId: string, quantity: number, size?: string) => void;
   remove: (productId: string, size?: string) => void;
   clear: () => void;
@@ -45,6 +47,7 @@ export function cartReturnPath() {
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const [items, setItems] = useState<CartItem[]>([]);
   const [ready, setReady] = useState(false);
+  const [pulse, setPulse] = useState(0);
 
   useEffect(() => {
     const raw = window.localStorage.getItem(KEY);
@@ -86,13 +89,17 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
           : item
       )));
     },
+    pulse,
+    noticeAdd() {
+      setPulse((value) => value + 1);
+    },
     remove(productId, size) {
       setItems((current) => current.filter((item) => lineKey(item) !== lineKey({ productId, size })));
     },
     clear() {
       setItems([]);
     },
-  }), [items, ready]);
+  }), [items, ready, pulse]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }

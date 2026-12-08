@@ -5,8 +5,8 @@ import { SITE_URL, STORE_NAME } from "@/lib/types";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: `${STORE_NAME} · Home objects`, template: `%s · ${STORE_NAME}` },
-  description: "Shop lamps, linen, and tableware. Pay in INR with Razorpay and get delivery across India.",
+  title: { default: `${STORE_NAME} · Small objects for a calmer day`, template: `%s · ${STORE_NAME}` },
+  description: "Stylish gadgets, desk models, and everyday pieces for a calmer shelf. Pay in INR with Razorpay and get delivery across India.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

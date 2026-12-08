@@ -7,6 +7,7 @@ import { PaymentStage } from "@/components/PaymentStage";
 import { ApiError, apiFetch } from "@/lib/api";
 import { formatInr } from "@/lib/format";
 import { rememberedContact, startPayment } from "@/lib/razorpay";
+import { PaymentSkeleton } from "@/components/Skeleton";
 import { buttonClass } from "@/lib/ui";
 import type { PublicOrder } from "@/lib/types";
 
@@ -96,5 +97,5 @@ function PendingContent() {
 }
 
 export default function PendingPage() {
-  return <Suspense fallback={<Container className="py-16 text-sm text-stone-600">Loading payment…</Container>}><PendingContent /></Suspense>;
+  return <Suspense fallback={<PaymentSkeleton />}><PendingContent /></Suspense>;
 }

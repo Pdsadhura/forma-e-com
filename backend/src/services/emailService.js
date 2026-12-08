@@ -14,7 +14,7 @@ export async function sendPaidOrderEmails(prisma, order, { send = sendWithResend
   }));
   const owner = env.OWNER_EMAIL || enabled
     ? await claimAndSend(prisma, order, "ownerEmailSentAt", ready, () => send({
-        to: env.OWNER_EMAIL || "owner@example.com",
+        to: env.OWNER_EMAIL || env.SUPPORT_EMAIL,
         subject: `Place on Meesho ${order.orderNumber}`,
         html: ownerHtml(order),
         text: ownerText(order),
@@ -100,15 +100,28 @@ export async function sendWithResend({ to, subject, html, text }) {
   }
 }
 
-function addressBlock(address) {
+function addressFields(address) {
   return [
-    address.house,
-    address.street,
-    address.locality,
-    `${address.city}, ${address.state} ${address.pincode}`,
-    address.landmark,
-    address.country,
-  ].filter(Boolean).map((line) => escapeHtml(line)).join("<br>");
+    ["Full address", [address.house, address.street].filter(Boolean).join(", ")],
+    ["Locality", address.locality],
+    ["City", address.city],
+    ["State", address.state],
+    ["PIN", address.pincode],
+    ["Landmark", address.landmark || "—"],
+    ["Country", address.country || "India"],
+  ].filter(([, value]) => Boolean(value));
+}
+
+function addressBlock(address) {
+  return addressFields(address)
+    .map(([label, value]) => `<strong>${escapeHtml(label)}:</strong> ${escapeHtml(value)}`)
+    .join("<br>");
+}
+
+function addressText(address) {
+  return addressFields(address)
+    .map(([label, value]) => `${label}: ${value}`)
+    .join("\n");
 }
 
 function itemLabel(item) {
@@ -170,7 +183,8 @@ function customerText(order) {
     `Payment status: ${order.paymentStatus}`,
     ...lines,
     `Amount paid: ₹${money(order.total)}`,
-    `Deliver to: ${order.address.house}, ${order.address.street}, ${order.address.locality}, ${order.address.city}, ${order.address.state} ${order.address.pincode}`,
+    "Delivery address:",
+    addressText(order.address),
   ].join("\n");
 }
 
@@ -181,7 +195,7 @@ function ownerHtml(order) {
     <p>The customer already paid <strong>₹${escapeHtml(money(order.total))}</strong> on Razorpay. Open each product on Meesho, choose the size, enter this address, and pay Meesho yourself. Do not use cash on delivery, or the customer will be charged again.</p>
     <p><strong>${escapeHtml(order.customer.name)}</strong><br>
     ${escapeHtml(order.customer.phone)}<br>${escapeHtml(order.customer.email)}</p>
-    <p><strong>Address to enter on Meesho</strong><br>${addressBlock(order.address)}<br><strong>PIN ${escapeHtml(order.address.pincode)}</strong></p>
+    <p><strong>Address to enter on Meesho</strong><br>${addressBlock(order.address)}</p>
     ${fulfillmentRows(order)}
     <p>Razorpay payment ${escapeHtml(payment?.razorpayPaymentId || "recorded")}<br>
     Order ${escapeHtml(order.orderNumber)}</p>
@@ -191,7 +205,6 @@ function ownerHtml(order) {
 
 function ownerText(order) {
   const payment = order.payments?.find((entry) => entry.status === "CAPTURED");
-  const address = order.address;
   return [
     `Place this paid order on Meesho: ${order.orderNumber}`,
     `The customer already paid ₹${money(order.total)} on Razorpay. Pay Meesho yourself and ship to this address. Do not use cash on delivery.`,
@@ -199,13 +212,9 @@ function ownerText(order) {
     order.customer.name,
     order.customer.phone,
     order.customer.email,
-    address.house,
-    address.street,
-    address.locality,
-    `${address.city}, ${address.state}`,
-    `PIN ${address.pincode}`,
-    address.landmark || "",
-    address.country,
+    "",
+    "Address to enter on Meesho:",
+    addressText(order.address),
     "",
     ...order.items.flatMap((item) => {
       const margin = marginMoney(item.unitPrice, item.meeshoPrice);

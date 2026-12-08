@@ -5,7 +5,8 @@ import { useRouter } from "next/navigation";
 import { API_URL } from "@/lib/types";
 import { ApiError, apiFetch } from "@/lib/api";
 import { driveImageUrl, suggestCustomerPrice, suggestListPrice } from "@/lib/salePrice";
-import { buttonClass, inputClass, labelClass } from "@/lib/ui";
+import { FormSkeleton } from "@/components/Skeleton";
+import { buttonClass, fieldClass, inputClass, labelClass } from "@/lib/ui";
 import { SPEC_LABELS, specRecord } from "@/lib/specs";
 import type { Product } from "@/lib/types";
 
@@ -38,7 +39,9 @@ export function ProductForm({ id }: { id?: string }) {
   const [customPrice, setCustomPrice] = useState(false);
   const [customSale, setCustomSale] = useState(false);
   const [error, setError] = useState("");
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<"name" | "description" | "price" | "stockQuantity", string>>>({});
   const [saving, setSaving] = useState(false);
+  const [ready, setReady] = useState(!id);
   const fileInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -67,11 +70,19 @@ export function ProductForm({ id }: { id?: string }) {
       setCustomPrice(Boolean(product.price) && Number(product.price) !== Number(listAuto));
       setCustomSale(Boolean(product.salePrice) && Number(product.salePrice) !== Number(saleAuto));
       setImages(product.images.map((image) => ({ url: image.url, alt: image.alt || "" })));
-    }).catch((caught) => setError(caught instanceof Error ? caught.message : "Could not load product"));
+      setReady(true);
+    }).catch((caught) => {
+      setError(caught instanceof Error ? caught.message : "Could not load product");
+      setReady(true);
+    });
   }, [id]);
 
   function set<K extends keyof typeof blank>(key: K, value: (typeof blank)[K]) {
     setForm((current) => ({ ...current, [key]: value }));
+    if (key === "name" || key === "description" || key === "price" || key === "stockQuantity") {
+      const field = key;
+      setFieldErrors((current) => (current[field] ? { ...current, [field]: undefined } : current));
+    }
   }
 
   async function upload(file: File) {
@@ -100,6 +111,14 @@ export function ProductForm({ id }: { id?: string }) {
 
   async function save(event: React.FormEvent) {
     event.preventDefault();
+    const listPrice = (customPrice ? form.price : suggestListPrice(form.meeshoPrice)) || form.price;
+    const nextErrors: Partial<Record<"name" | "description" | "price" | "stockQuantity", string>> = {};
+    if (!form.name.trim()) nextErrors.name = "Add a product name.";
+    if (!form.description.trim()) nextErrors.description = "Add a short description.";
+    if (!listPrice || Number(listPrice) <= 0) nextErrors.price = "Add a selling price above zero.";
+    if (form.stockQuantity === "" || Number.isNaN(Number(form.stockQuantity)) || Number(form.stockQuantity) < 0) nextErrors.stockQuantity = "Add a stock quantity of zero or more.";
+    setFieldErrors(nextErrors);
+    if (Object.values(nextErrors).some(Boolean)) return;
     setSaving(true);
     setError("");
     const payload = {
@@ -173,14 +192,24 @@ export function ProductForm({ id }: { id?: string }) {
   const supplier = Number(form.meeshoPrice);
   const margin = selling > 0 && supplier > 0 && selling > supplier ? (selling - supplier).toFixed(2) : "";
 
+  if (id && !ready) return <FormSkeleton />;
+
   return (
-    <form onSubmit={save} className="space-y-4 rounded-3xl bg-white p-5">
+    <form onSubmit={save} noValidate className="space-y-4 rounded-3xl bg-white p-5">
       <div className="grid gap-4 sm:grid-cols-2">
-        <label><span className={labelClass}>Name</span><input className={inputClass} required value={form.name} onChange={(event) => set("name", event.target.value)} /></label>
+        <label>
+          <span className={labelClass}>Name</span>
+          <input className={fieldClass(Boolean(fieldErrors.name))} value={form.name} aria-invalid={fieldErrors.name ? true : undefined} onChange={(event) => set("name", event.target.value)} />
+          {fieldErrors.name ? <p className="mt-1.5 text-xs font-medium text-rose-700">{fieldErrors.name}</p> : null}
+        </label>
         <label><span className={labelClass}>Slug</span><input className={inputClass} value={form.slug} onChange={(event) => set("slug", event.target.value)} placeholder="Generated from the name if empty" /></label>
         <label className="sm:col-span-2"><span className={labelClass}>Paste Meesho details</span><textarea className={inputClass} rows={6} value={listingText} onChange={(event) => setListingText(event.target.value)} placeholder={"Name: Winter Woollen Double Bedsheet\nFabric: Wool\nSize: Double Queen\nNo. Of Pillow Covers: 2"} /></label>
         <div className="sm:col-span-2"><button type="button" className="rounded-full border border-stone-300 px-4 py-2 text-sm" onClick={fillFromListing}>Fill common fields</button></div>
-        <label className="sm:col-span-2"><span className={labelClass}>Description</span><textarea className={inputClass} required rows={4} value={form.description} onChange={(event) => set("description", event.target.value)} /></label>
+        <label className="sm:col-span-2">
+          <span className={labelClass}>Description</span>
+          <textarea className={fieldClass(Boolean(fieldErrors.description))} rows={4} value={form.description} aria-invalid={fieldErrors.description ? true : undefined} onChange={(event) => set("description", event.target.value)} />
+          {fieldErrors.description ? <p className="mt-1.5 text-xs font-medium text-rose-700">{fieldErrors.description}</p> : null}
+        </label>
         <label className="sm:col-span-2"><span className={labelClass}>Meesho product link</span><input className={inputClass} value={form.meeshoUrl} onChange={(event) => onMeeshoUrl(event.target.value)} placeholder="https://www.meesho.com/product/p/abc123" /></label>
         <label><span className={labelClass}>Meesho product ID</span><input className={inputClass} value={form.meeshoProductId} onChange={(event) => set("meeshoProductId", event.target.value)} placeholder="The ID after /p/" /></label>
         <label><span className={labelClass}>PID</span><input className={inputClass} value={form.pid} onChange={(event) => set("pid", event.target.value)} placeholder="Numeric ID, such as 439688883" /></label>
@@ -191,7 +220,8 @@ export function ProductForm({ id }: { id?: string }) {
             <button type="button" className={customPrice ? "rounded-full border border-stone-300 px-4 py-2 text-sm" : "rounded-full bg-emerald-950 px-4 py-2 text-sm text-white"} onClick={() => setCustomPrice(false)}>Auto</button>
             <button type="button" className={customPrice ? "rounded-full bg-emerald-950 px-4 py-2 text-sm text-white" : "rounded-full border border-stone-300 px-4 py-2 text-sm"} onClick={() => { set("price", suggestListPrice(form.meeshoPrice) || form.price); setCustomPrice(true); }}>Custom</button>
           </div>
-          <input className={`${inputClass} ${customPrice ? "" : "bg-stone-50"}`} required readOnly={!customPrice} value={activeList} onChange={(event) => set("price", event.target.value)} />
+          <input className={fieldClass(Boolean(fieldErrors.price), fieldErrors.price || customPrice ? "" : "bg-stone-50")} readOnly={!customPrice} value={activeList} aria-invalid={fieldErrors.price ? true : undefined} onChange={(event) => set("price", event.target.value)} />
+          {fieldErrors.price ? <p className="mt-1.5 text-xs font-medium text-rose-700">{fieldErrors.price}</p> : null}
         </div>
         <div>
           <span className={labelClass}>Price customers pay (INR)</span>
@@ -204,7 +234,11 @@ export function ProductForm({ id }: { id?: string }) {
         <p className="text-sm leading-6 text-stone-600 sm:col-span-2">From the Meesho price, Auto sets the selling price at double and the customer price at one and a half times. Both stay above what you pay.{margin ? ` You keep ₹${margin} on each sale.` : ""} Choose Custom to type either price yourself.</p>
         <label><span className={labelClass}>Choices for the customer</span><input className={inputClass} value={form.sizes} onChange={(event) => set("sizes", event.target.value)} placeholder="Only when they must pick, such as S, M, L" /></label>
         <label><span className={labelClass}>Category</span><input className={inputClass} value={form.category} onChange={(event) => set("category", event.target.value)} placeholder="Kurtis, Sarees, Home" /></label>
-        <label><span className={labelClass}>Stock quantity</span><input className={inputClass} required type="number" min={0} value={form.stockQuantity} onChange={(event) => set("stockQuantity", event.target.value)} /></label>
+        <label>
+          <span className={labelClass}>Stock quantity</span>
+          <input className={fieldClass(Boolean(fieldErrors.stockQuantity))} type="number" min={0} value={form.stockQuantity} aria-invalid={fieldErrors.stockQuantity ? true : undefined} onChange={(event) => set("stockQuantity", event.target.value)} />
+          {fieldErrors.stockQuantity ? <p className="mt-1.5 text-xs font-medium text-rose-700">{fieldErrors.stockQuantity}</p> : null}
+        </label>
         <label><span className={labelClass}>Website</span>
           <select className={inputClass} value={form.status} onChange={(event) => set("status", event.target.value as "ACTIVE" | "INACTIVE")}>
             <option value="ACTIVE">Live</option>

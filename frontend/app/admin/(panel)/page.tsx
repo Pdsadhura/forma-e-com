@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { AdminOverviewSkeleton } from "@/components/Skeleton";
 import { apiFetch } from "@/lib/api";
 import { formatInr } from "@/lib/format";
 import type { Dashboard } from "@/lib/types";
@@ -16,7 +17,7 @@ export default function AdminHomePage() {
   }, []);
 
   if (error) return <p className="text-sm text-rose-800">{error}</p>;
-  if (!data) return <p className="text-sm text-stone-600">Loading summary…</p>;
+  if (!data) return <AdminOverviewSkeleton />;
 
   const cards = [
     ["Total orders", String(data.totalOrders)],

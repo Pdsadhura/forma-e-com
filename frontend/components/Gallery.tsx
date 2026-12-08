@@ -12,7 +12,7 @@ export function Gallery({ images, name }: { images: ProductImage[]; name: string
   }
   return (
     <div>
-      <div className="aspect-square overflow-hidden rounded-3xl bg-stone-200">
+      <div data-product-photo className="aspect-square overflow-hidden rounded-3xl bg-stone-200">
         <img src={image.url} alt={image.alt || name} className="h-full w-full object-cover" />
       </div>
       {images.length > 1 ? (

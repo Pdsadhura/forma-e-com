@@ -9,6 +9,7 @@ import { apiFetch } from "@/lib/api";
 import { rememberedEvent } from "@/lib/attribution";
 import { formatInr } from "@/lib/format";
 import { trackMeta } from "@/lib/meta";
+import { OrderCardSkeleton, PaymentSkeleton } from "@/components/Skeleton";
 import { buttonClass, buttonSecondaryClass } from "@/lib/ui";
 import type { PublicOrder } from "@/lib/types";
 
@@ -62,7 +63,8 @@ function SuccessContent() {
   return (
     <Container>
       <PaymentStage tone={paid ? "success" : "pending"} eyebrow={paid ? "Order confirmed" : "Razorpay"} title={paid ? "Payment received" : "Still confirming"}>
-        {!order ? <p className="text-sm text-stone-600">{error || "Checking the payment…"}</p> : null}
+        {!order && error ? <p className="text-sm text-stone-600">{error}</p> : null}
+        {!order && !error ? <OrderCardSkeleton /> : null}
         {order ? (
           <div className="mx-auto max-w-lg rounded-3xl bg-white p-5 text-left">
             <p className="text-sm text-stone-500">{order.orderNumber}</p>
@@ -96,7 +98,7 @@ function SuccessContent() {
 
 export default function SuccessPage() {
   return (
-    <Suspense fallback={<Container className="py-16 text-sm text-stone-600">Loading order…</Container>}>
+    <Suspense fallback={<PaymentSkeleton />}>
       <SuccessContent />
     </Suspense>
   );

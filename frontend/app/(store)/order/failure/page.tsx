@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Container } from "@/components/Container";
 import { PaymentStage } from "@/components/PaymentStage";
+import { PaymentSkeleton } from "@/components/Skeleton";
 import { buttonClass, buttonSecondaryClass } from "@/lib/ui";
 import { rememberedContact, startPayment } from "@/lib/razorpay";
 
@@ -46,5 +47,5 @@ function FailureContent() {
 }
 
 export default function FailurePage() {
-  return <Suspense fallback={<Container className="py-16 text-sm text-stone-600">Loading…</Container>}><FailureContent /></Suspense>;
+  return <Suspense fallback={<PaymentSkeleton />}><FailureContent /></Suspense>;
 }

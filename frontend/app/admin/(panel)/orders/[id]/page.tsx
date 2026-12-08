@@ -1,11 +1,14 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
+import { MeeshoLink } from "@/components/admin/MeeshoLink";
+import { BackButton } from "@/components/BackButton";
+import { AdminOrderSkeleton } from "@/components/Skeleton";
 import { StatusBadge } from "@/components/StatusBadge";
 import { apiFetch } from "@/lib/api";
 import { formatInr } from "@/lib/format";
+import { meeshoListingUrl } from "@/lib/meesho";
 import { buttonClass } from "@/lib/ui";
 import type { AdminOrder } from "@/lib/types";
 
@@ -99,13 +102,13 @@ export default function AdminOrderDetailPage() {
   }
 
   if (error && !order) return <p className="text-sm text-rose-800">{error}</p>;
-  if (!order) return <p className="text-sm text-stone-600">Loading order…</p>;
+  if (!order) return <AdminOrderSkeleton />;
 
   return (
     <section className="space-y-4">
-      <Link href="/admin/orders" className="text-sm text-stone-500">All orders</Link>
+      <BackButton fallback="/admin/orders" />
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-2xl font-medium">{order.orderNumber}</h1>
+        <h1 className="text-2xl font-semibold text-stone-950">{order.orderNumber}</h1>
         <StatusBadge value={order.paymentStatus} />
         <StatusBadge value={order.orderStatus} />
       </div>
@@ -151,9 +154,27 @@ export default function AdminOrderDetailPage() {
             <li key={`${item.productId}-${item.size || ""}`}>
               <p className="font-medium">{item.productName}{item.size ? ` · ${item.size}` : ""} × {item.quantity}</p>
               {(item.specifications || []).map((spec) => <p key={spec.label}>{spec.label}: {spec.value}</p>)}
-              <p>Meesho product ID {item.meeshoProductId || "not saved"}</p>
-              <p>PID {item.pid || "not saved"}</p>
-              {item.meeshoUrl ? <a className="text-emerald-900" href={item.meeshoUrl} target="_blank" rel="noreferrer">Open the Meesho listing</a> : null}
+              <p>
+                Meesho product ID{" "}
+                {item.meeshoProductId ? (
+                  <MeeshoLink label={item.meeshoProductId} meeshoUrl={item.meeshoUrl} meeshoProductId={item.meeshoProductId} pid={item.pid} />
+                ) : (
+                  "not saved"
+                )}
+              </p>
+              <p>
+                PID{" "}
+                {item.pid ? (
+                  <MeeshoLink label={item.pid} meeshoUrl={item.meeshoUrl} meeshoProductId={item.meeshoProductId} pid={item.pid} />
+                ) : (
+                  "not saved"
+                )}
+              </p>
+              {meeshoListingUrl(item) ? (
+                <a className="text-emerald-900 underline-offset-2 hover:underline" href={meeshoListingUrl(item)!} target="_blank" rel="noreferrer">
+                  Open the Meesho listing
+                </a>
+              ) : null}
               <p>Your price {formatInr(item.unitPrice)}{item.meeshoPrice ? ` · Meesho price ${formatInr(item.meeshoPrice)}` : ""}{item.margin ? ` · Margin ${formatInr(item.margin)}` : ""}</p>
             </li>
           ))}

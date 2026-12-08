@@ -8,6 +8,7 @@ import { Container } from "@/components/Container";
 import { apiFetch } from "@/lib/api";
 import { cartReturnPath, useCart } from "@/lib/cart";
 import { estimateTotal, formatInr } from "@/lib/format";
+import { CartSkeleton } from "@/components/Skeleton";
 import { buttonClass, buttonSecondaryClass } from "@/lib/ui";
 import type { Settings } from "@/lib/types";
 
@@ -33,7 +34,7 @@ export default function CartPage() {
     router.push(target);
   }
 
-  if (!cart.ready) return <Container className="py-16 text-sm text-stone-600">Loading your cart…</Container>;
+  if (!cart.ready) return <CartSkeleton />;
 
   return (
     <Container className="py-8">

@@ -20,7 +20,7 @@ export default function AboutPage() {
       <BackButton />
       <h1 className={`${serif.className} mt-3 text-4xl text-stone-950`}>About {STORE_NAME}</h1>
       <div className="mt-8 max-w-3xl space-y-4 text-base leading-7 text-stone-700">
-        <p>{STORE_NAME} is a small shop for the home. The catalogue covers linen, lighting, tableware, and bedsheets, packed and sent to addresses across India.</p>
+        <p>{STORE_NAME} is a shop for small objects: stylish gadgets, desk models, and everyday pieces that make a room calmer and a day easier. Orders are packed and sent to addresses across India.</p>
         <p>The price on a product page is the price charged at checkout. Razorpay handles UPI, cards, and netbanking, so card numbers and UPI PINs never reach the store.</p>
         <p>Shipping is ₹79, and orders of ₹999 or more ship free. A paid order is prepared for the courier within 1–2 business days. Delivery then depends on the PIN code.</p>
         <p>Questions about an order can go to <a className="text-stone-950 underline-offset-4 hover:underline" href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>. Include the order number from the confirmation page.</p>

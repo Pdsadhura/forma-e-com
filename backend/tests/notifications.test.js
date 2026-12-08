@@ -77,7 +77,9 @@ test("the owner email is a Meesho placement sheet", async () => {
   assert.ok(owner);
   assert.match(owner.subject, /Place on Meesho/);
   assert.match(owner.text, /2k9abc/);
-  assert.match(owner.text, /PIN 560038/);
+  assert.match(owner.text, /PIN: 560038/);
+  assert.match(owner.text, /Full address:/);
+  assert.match(owner.text, /Landmark:/);
   assert.match(owner.text, /Arc Lamp — M/);
   assert.match(owner.text, /Your margin ₹100.00/);
   assert.match(owner.text, /Do not use cash on delivery/);

@@ -1,1 +1,62 @@
 @import "tailwindcss";
+
+@theme {
+  --animate-float: float 9s ease-in-out infinite;
+  --animate-drift: drift 16s ease-in-out infinite;
+  --animate-blink: blink 1.6s ease-in-out infinite;
+  --animate-cart-pop: cart-pop 0.65s cubic-bezier(0.22, 1.4, 0.36, 1) both;
+  --animate-pop-in: pop-in 0.45s cubic-bezier(0.22, 1.4, 0.36, 1) both;
+
+  @keyframes float {
+    0%, 100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-16px);
+    }
+  }
+
+  @keyframes drift {
+    0%, 100% {
+      transform: translate3d(0, 0, 0);
+    }
+    50% {
+      transform: translate3d(22px, -12px, 0);
+    }
+  }
+
+  @keyframes blink {
+    0%, 42%, 100% {
+      opacity: 1;
+    }
+    52%, 88% {
+      opacity: 0.2;
+    }
+  }
+
+  @keyframes cart-pop {
+    0% {
+      transform: scale(1) rotate(0deg);
+    }
+    30% {
+      transform: scale(1.22) rotate(-8deg);
+    }
+    58% {
+      transform: scale(0.94) rotate(4deg);
+    }
+    100% {
+      transform: scale(1) rotate(0deg);
+    }
+  }
+
+  @keyframes pop-in {
+    0% {
+      opacity: 0;
+      transform: translateY(8px) scale(0.92);
+    }
+    100% {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+}

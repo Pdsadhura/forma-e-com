@@ -4,8 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { Container } from "./Container";
+import { Logo } from "./Logo";
 import { rememberCartReturn, useCart } from "@/lib/cart";
-import { STORE_NAME } from "@/lib/types";
 import { cn } from "@/lib/ui";
 
 type IconName = "home" | "shop" | "about" | "privacy" | "terms" | "shipping" | "refunds" | "cart" | "menu" | "close";
@@ -103,7 +103,7 @@ function isCurrent(pathname: string, href: string, match: "exact" | "shop") {
 }
 
 export function SiteHeader() {
-  const { count } = useCart();
+  const { count, pulse } = useCart();
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const cartCurrent = pathname === "/cart";
@@ -118,8 +118,10 @@ export function SiteHeader() {
 
   return (
     <header className="sticky top-0 z-30 border-b border-stone-200 bg-stone-50/95 backdrop-blur">
-      <Container className="flex h-16 items-center justify-between gap-3">
-        <Link href="/" className="shrink-0 text-lg font-semibold tracking-tight text-stone-950">{STORE_NAME}</Link>
+      <Container className="flex min-h-16 items-center justify-between gap-3 py-2">
+        <Link href="/" className="shrink-0">
+          <Logo titled />
+        </Link>
         <nav className="hidden min-w-0 items-center gap-0.5 lg:flex" aria-label="Store">
           {links.map((item) => {
             const current = isCurrent(pathname, item.href, item.match);
@@ -134,13 +136,16 @@ export function SiteHeader() {
         <div className="flex shrink-0 items-center gap-2">
           <Link
             href="/cart"
+            data-cart-target
             aria-current={cartCurrent ? "page" : undefined}
             className={itemClass(cartCurrent)}
             onClick={rememberCartReturn}
           >
-            <NavGlyph name="cart" />
-            <span className="hidden sm:inline">Cart</span>
-            <span>({count})</span>
+            <span key={pulse} className={cn("inline-flex items-center gap-1.5", pulse > 0 && "motion-safe:animate-cart-pop")}>
+              <NavGlyph name="cart" />
+              <span className="hidden sm:inline">Cart</span>
+              <span>({count})</span>
+            </span>
           </Link>
           <button
             type="button"

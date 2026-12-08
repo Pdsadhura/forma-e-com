@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { AdminAnalyticsSkeleton } from "@/components/Skeleton";
 import { apiFetch } from "@/lib/api";
 import { formatInr } from "@/lib/format";
 import { cn, inputClass } from "@/lib/ui";
@@ -49,7 +50,7 @@ export default function AnalyticsPage() {
         <button className="rounded-full bg-emerald-950 px-4 text-sm text-white" type="submit">Update</button>
       </form>
       {error ? <p className="mt-4 text-sm text-rose-800">{error}</p> : null}
-      {!data ? <p className="mt-4 text-sm text-stone-600">Loading analytics…</p> : (
+      {!data ? <AdminAnalyticsSkeleton /> : (
         <>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             <article className="rounded-3xl bg-white p-4"><p className="text-xs uppercase text-stone-500">Paid orders</p><p className="mt-2 text-2xl">{data.paidOrders}</p></article>
